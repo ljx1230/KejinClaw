@@ -1,62 +1,53 @@
-<!-- OSS_WEEKEND_START -->
-# 🏖️ OSS Weekend
+﻿# KejinClaw
 
-**Issue tracker reopens Monday, March 30, 2026.**
+基于 `pi-mono` 改造的 OpenClaw，实现了：
+- 使用 `packages/mom` 作为核心 Agent 入口
+- 使用 `pm2` 常驻运行与自动重启
+- 支持 Slack IM 接入（后续可扩展飞书）
 
-OSS weekend runs Sunday, March 22, 2026 through Monday, March 30, 2026. New issues are auto-closed during this time. For support, join [Discord](https://discord.com/invite/3cU7Bz4UPx).
-<!-- OSS_WEEKEND_END -->
-
----
-
-<p align="center">
-  <a href="https://shittycodingagent.ai">
-    <img src="https://shittycodingagent.ai/logo.svg" alt="pi logo" width="128">
-  </a>
-</p>
-<p align="center">
-  <a href="https://discord.com/invite/3cU7Bz4UPx"><img alt="Discord" src="https://img.shields.io/badge/discord-community-5865F2?style=flat-square&logo=discord&logoColor=white" /></a>
-  <a href="https://github.com/badlogic/pi-mono/actions/workflows/ci.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/badlogic/pi-mono/ci.yml?style=flat-square&branch=main" /></a>
-</p>
-<p align="center">
-  <a href="https://pi.dev">pi.dev</a> domain graciously donated by
-  <br /><br />
-  <a href="https://exe.dev"><img src="packages/coding-agent/docs/images/exy.png" alt="Exy mascot" width="48" /><br />exe.dev</a>
-</p>
-
-# Pi Monorepo
-
-> **Looking for the pi coding agent?** See **[packages/coding-agent](packages/coding-agent)** for installation and usage.
-
-Tools for building AI agents and managing LLM deployments.
-
-## Packages
-
-| Package | Description |
-|---------|-------------|
-| **[@mariozechner/pi-ai](packages/ai)** | Unified multi-provider LLM API (OpenAI, Anthropic, Google, etc.) |
-| **[@mariozechner/pi-agent-core](packages/agent)** | Agent runtime with tool calling and state management |
-| **[@mariozechner/pi-coding-agent](packages/coding-agent)** | Interactive coding agent CLI |
-| **[@mariozechner/pi-mom](packages/mom)** | Slack bot that delegates messages to the pi coding agent |
-| **[@mariozechner/pi-tui](packages/tui)** | Terminal UI library with differential rendering |
-| **[@mariozechner/pi-web-ui](packages/web-ui)** | Web components for AI chat interfaces |
-| **[@mariozechner/pi-pods](packages/pods)** | CLI for managing vLLM deployments on GPU pods |
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines and [AGENTS.md](AGENTS.md) for project-specific rules (for both humans and agents).
-
-## Development
+## 快速开始
 
 ```bash
-npm install          # Install all dependencies
-npm run build        # Build all packages
-npm run check        # Lint, format, and type check
-./test.sh            # Run tests (skips LLM-dependent tests without API keys)
-./pi-test.sh         # Run pi from sources (must be run from repo root)
+npm install
+npm run build
+cp .env.example .env
+pm2 start ecosystem.config.js
+pm2 logs kejinclaw
 ```
 
-> **Note:** `npm run check` requires `npm run build` to be run first. The web-ui package uses `tsc` which needs compiled `.d.ts` files from dependencies.
+## 模型切换（无需修改 provider）
 
-## License
+`packages/mom/src/agent.ts` 已支持：
 
-MIT
+```ts
+model.id = process.env.ANTHROPIC_MODEL_ID || model.id;
+if (process.env.ANTHROPIC_BASE_URL) model.baseUrl = process.env.ANTHROPIC_BASE_URL;
+```
+
+可以通过环境变量接入 Kimi/智谱等 Anthropic 兼容 API：
+
+```bash
+ANTHROPIC_MODEL_ID=kimi-k2.5
+ANTHROPIC_BASE_URL=https://api.moonshot.cn/anthropic
+ANTHROPIC_API_KEY=sk-...
+```
+
+## 核心文档
+
+- `ARCHITECTURE-ANALYSIS.md`
+- `docs/KJINCLAW-PLAN-ASSESSMENT.md`
+- `docs/modules/05-pi-mom.md`
+- `docs/modules/06-KEJINCLAW-IMPLEMENTATION-GUIDE.md`
+
+## 模块细节文档（新增）
+
+- `docs/module-details/README.md`（总索引 + 总体关系图）
+- `docs/module-details/01-ai.md`
+- `docs/module-details/02-agent-core.md`
+- `docs/module-details/03-tui.md`
+- `docs/module-details/04-coding-agent.md`
+- `docs/module-details/05-mom.md`
+
+## Slack 接入说明
+
+- `packages/mom/docs/slack-bot-minimal-guide.md`

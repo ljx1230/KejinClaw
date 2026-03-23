@@ -25,6 +25,9 @@ import { createMomTools, setUploadFunction } from "./tools/index.js";
 
 // Hardcoded model for now - TODO: make configurable (issue #63)
 const model = getModel("anthropic", "claude-sonnet-4-5");
+// KejinClaw: override via env for Kimi/智谱 etc. (Anthropic-compatible API)
+model.id = process.env.ANTHROPIC_MODEL_ID || model.id;
+if (process.env.ANTHROPIC_BASE_URL) model.baseUrl = process.env.ANTHROPIC_BASE_URL;
 
 export interface PendingMessage {
 	userName: string;
